@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manufacturing SOP - Line 3 Setup</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header .subtitle {
+            font-size: 16px;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .expert-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 16px;
+            border-radius: 20px;
+            margin-top: 15px;
+            font-size: 14px;
+            backdrop-filter: blur(10px);
+        }
+
+        .expert-badge::before {
+            content: '👨‍🔧';
+            font-size: 20px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .step-card {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 24px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .step-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .step-card.critical {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .step-card.warning {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .step-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .step-card.critical .step-number {
+            background: #ef4444;
+        }
+
+        .step-card.warning .step-number {
+            background: #f59e0b;
+        }
+
+        .media-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: white;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .media-indicator.photo::before {
+            content: '📸';
+        }
+
+        .media-indicator.video::before {
+            content: '🎥';
+        }
+
+        .step-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1e293b;
+            margin-bottom: 8px;
+        }
+
+        .step-description {
+            color: #64748b;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .pro-tip {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border-left: 4px solid #f59e0b;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-style: italic;
+            color: #92400e;
+        }
+
+        .pro-tip::before {
+            content: '💡 Rajesh says: ';
+            font-weight: 700;
+            font-style: normal;
+        }
+
+        .checklist {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .checklist-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .checklist-item:last-child {
+            border-bottom: none;
+        }
+
+        .checkbox {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #667eea;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin: 40px 0 30px 0;
+        }
+
+        .section-divider::before,
+        .section-divider::after {
+            content: '';
+            flex: 1;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #e2e8f0, transparent);
+        }
+
+        .section-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #1e293b;
+            white-space: nowrap;
+        }
+
+        .warning-box {
+            background: #fef2f2;
+            border: 2px solid #ef4444;
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .warning-box::before {
+            content: '⚠️ CRITICAL: ';
+            font-weight: 700;
+            color: #ef4444;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+
+        .stat {
+            flex: 1;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #667eea;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px 40px;
+            border-top: 2px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .footer-info {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .footer-info strong {
+            color: #1e293b;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Injection Molding Machine Setup</h1>
+            <div class="subtitle">Line 3 - Engel e-victory 310 | Part #4472</div>
+            <div class="expert-badge">
+                Documented from Rajesh Kumar, 23 years experience
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="stats-bar">
+                <div class="stat">
+                    <div class="stat-value">23</div>
+                    <div class="stat-label">Years Experience</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">42s</div>
+                    <div class="stat-label">Cycle Time</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">&lt;2%</div>
+                    <div class="stat-label">Target Scrap</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-value">18-22m</div>
+                    <div class="stat-label">Warmup Time</div>
+                </div>
+            </div>
+
+            <div class="section-divider">
+                <span class="section-title">Pre-Startup Checklist</span>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="step-number">1</span>
+                        <span class="step-title">Visual Inspection Walk</span>
+                    </div>
+                </div>
+                <div class="step-description">
+                    Walk the perimeter of the machine before touching anything. Check for hydraulic fluid puddles, loose hose clamps, and tools left from previous shift.
+                </div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <span class="checkbox">✓</span>
+                        <span>Check for hydraulic fluid leaks under injection unit</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="checkbox">✓</span>
+                        <span>Inspect cooling line hose clamps</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="checkbox">✓</span>
+                        <span>Look for tools inside safety guard</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="step-card critical">
+                <div class="step-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="step-number">2</span>
+                        <span class="step-title">Hopper Level & Material Check</span>
+                    </div>
+                    <span class="media-indicator photo">Recommended</span>
+                </div>
+                <div class="step-description">
+                    Check hopper is at least 60% full. If below, refill from material silo.
+                </div>
+                <div class="warning-box">
+                    Always verify the material tag matches the production schedule. Rajesh caught 3 wrong-material runs this year by doing this check.
+                </div>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="step-number">3</span>
+                        <span class="step-title">Barrel Heater Startup</span>
+                    </div>
+                    <span class="media-indicator photo">Recommended</span>
+                </div>
+                <div class="step-description">
+                    Turn barrel heaters ON FIRST, before hydraulic pump. Wait 18-22 minutes for all 5 zones to reach temperature.
+                </div>
+                <div class="pro-tip">
+                    Coffee time. Don't rush this or you'll get inconsistent shots all morning.
+                </div>
+            </div>
+
+            <div class="section-divider">
+                <span class="section-title">Material Purge Process</span>
+            </div>
+
+            <div class="step-card warning">
+                <div class="step-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="step-number">4</span>
+                        <span class="step-title">Initial Purge Sequence</span>
+                    </div>
+                    <span class="media-indicator video">Recommended</span>
+                </div>
+                <div class="step-description">
+                    Once barrel reaches temperature, manually jog screw forward using "Purge" button. First 3-4 shots will look dark/burnt—this is normal. Continue until material runs clear and consistent.
+                </div>
+                <div class="pro-tip">
+                    I catch a small bit on a metal scraper and check the color. You'll learn to tell good from bad after a few times.
+                </div>
+            </div>
+
+            <div class="section-divider">
+                <span class="section-title">First Article Setup</span>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="step-number">5</span>
+                        <span class="step-title">Mold Installation</span>
+                    </div>
+                    <span class="media-indicator photo">Recommended</span>
+                </div>
+                <div class="step-description">
+                    Load correct mold from cart using overhead crane. Verify mold number matches work order. Inspect both halves for damage, especially ejector pins.
+                </div>
+                <div class="pro-tip">
+                    I tap each ejector pin with a small wooden dowel to make sure none are stuck. Saves headaches later.
+                </div>
+            </div>
+
+            <div class="step-card critical">
+                <div class="step-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="step-number">6</span>
+                        <span class="step-title">Running First Shot</span>
+                    </div>
+                    <span class="media-indicator video">Recommended</span>
+                </div>
+                <div class="step-description">
+                    Switch to Semi-Auto mode. Press green "Cycle Start" button. Watch injection phase through safety window and listen for smooth operation.
+                </div>
+                <div class="pro-tip">
+                    A good shot sounds smooth, like pouring honey. If it sounds choppy or hesitant, something's wrong.
+                </div>
+                <div class="warning-box">
+                    If you see three bad parts in a row, stop the machine. Don't hope it fixes itself.
+                </div>
+            </div>
+
+            <div class="section-divider">
+                <span class="section-title">Production Monitoring</span>
+            </div>
+
+            <div class="step-card">
+                <div class="step-header">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span class="step-number">7</span>
+                        <span class="step-title">Quality Checks</span>
+                    </div>
+                </div>
+                <div class="step-description">
+                    Check parts every 15 minutes for first hour, then every 30 minutes. Monitor cycle time, scrap rate, and watch for warning signs.
+                </div>
+                <div class="checklist">
+                    <div class="checklist-item">
+                        <span class="checkbox">✓</span>
+                        <span>Visual inspection for cosmetic defects</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="checkbox">✓</span>
+                        <span>Dimensional check with go/no-go gauge</span>
+                    </div>
+                    <div class="checklist-item">
+                        <span class="checkbox">✓</span>
+                        <span>Verify scrap rate stays under 2%</span>
+                    </div>
+                </div>
+                <div class="pro-tip">
+                    The machine will tell you when something's wrong—you just have to listen and watch. New guys stare at their phones. I watch the machine. That's the difference.
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-info">
+                <strong>Document Created:</strong> October 2024<br>
+                <strong>Next Review:</strong> April 2025
+            </div>
+            <div class="footer-info" style="text-align: right;">
+                <strong>Questions?</strong><br>
+                Rajesh Kumar (Ext. 445)
+            </div>
+        </div>
+    </div>
+</body>
+</html>
