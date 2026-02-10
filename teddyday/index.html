@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>for you</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --cream: #fdf6ee;
+      --soft-brown: #5c3d2e;
+      --light-brown: #a67c5b;
+      --muted-coral: #e8a87c;
+      --muted-pink: #d4a5a5;
+      --dark-start: #1a1a2e;
+      --warm-dark: #2d1f14;
+      --warmth: 0;
+    }
+
+    body {
+      min-height: 100dvh;
+      min-height: -webkit-fill-available;
+      overflow: hidden;
+      background-color: hsl(
+        calc(240 - 215 * var(--warmth)),
+        calc(33% + 5% * var(--warmth)),
+        calc(14% + 4% * var(--warmth))
+      );
+      transition: background-color 0.1s linear;
+      font-family: 'Quicksand', sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Warm radial glow overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: radial-gradient(
+        circle at 50% 45%,
+        rgba(255, 180, 100, calc(0.18 * var(--warmth))),
+        transparent 70%
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Scene containers */
+    .scene {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.2s ease-in-out;
+      z-index: 1;
+    }
+
+    /* Phase visibility */
+    .phase-arrival #scene-arrival,
+    .phase-hug #scene-arrival {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .phase-hug-result #scene-hug-result {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .phase-hug-result #scene-arrival {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .phase-letter #scene-letter {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Teddy */
+    .teddy {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 160px;
+      height: 160px;
+      border-radius: 50%;
+      background: rgba(255, 235, 210, 0.08);
+      box-shadow: 0 0 60px rgba(255, 200, 150, 0.06);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: manipulation;
+      opacity: 0;
+      transform: scale(0.8) translateY(20px);
+      transition: opacity 2s ease-in-out, transform 2s ease-in-out, box-shadow 0.6s ease-in-out;
+    }
+
+    .teddy.visible {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+
+    .teddy-emoji {
+      font-size: 100px;
+      line-height: 1;
+      filter: drop-shadow(0 4px 16px rgba(180, 120, 60, 0.3));
+      transition: transform 0.3s ease-in-out;
+    }
+
+    /* Pulse during hug */
+    .hugging .teddy {
+      animation: pulse 1.2s ease-in-out infinite;
+      box-shadow: 0 0 80px rgba(255, 200, 150, 0.25);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* Prompt text */
+    .prompt {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 1.5s ease-in-out, transform 1.5s ease-in-out;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 400;
+      color: rgba(255, 235, 215, 0.7);
+      margin-top: 32px;
+      text-align: center;
+      padding: 0 24px;
+    }
+
+    .prompt.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Short hold hint */
+    .prompt.hint {
+      color: rgba(255, 235, 215, 0.5);
+      font-size: 1rem;
+    }
+
+    /* Hug result scene */
+    #scene-hug-result {
+      gap: 16px;
+    }
+
+    .hug-duration {
+      display: block;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 600;
+      color: var(--muted-coral);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUp 1.2s ease-in-out forwards;
+    }
+
+    .hug-message {
+      display: block;
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem;
+      color: rgba(255, 235, 215, 0.65);
+      text-align: center;
+      padding: 0 24px;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeUp 1.2s ease-in-out 0.6s forwards;
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Letter scene */
+    #scene-letter {
+      justify-content: flex-start;
+      padding-top: 80px;
+      overflow-y: auto;
+    }
+
+    .teddy-aside {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      width: 60px;
+      height: 60px;
+      background: rgba(255, 235, 210, 0.06);
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .teddy-aside .teddy-emoji {
+      font-size: 36px;
+    }
+
+    .letter {
+      max-width: 480px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 0 28px 60px;
+    }
+
+    .letter-line {
+      font-family: 'Nunito', sans-serif;
+      font-size: 1.1rem;
+      line-height: 1.9;
+      color: var(--soft-brown);
+      margin: 0;
+      padding: 2px 0;
+      min-height: 1.9em;
+    }
+
+    .letter-line.empty {
+      min-height: 1em;
+    }
+
+    /* Letter phase background override */
+    .phase-letter {
+      background-color: var(--cream) !important;
+    }
+
+    .phase-letter::after {
+      background: none !important;
+    }
+
+    /* Hug result keeps warm background */
+    .phase-hug-result {
+      background-color: hsl(25, 38%, 18%) !important;
+    }
+
+    .phase-hug-result::after {
+      background: radial-gradient(
+        circle at 50% 45%,
+        rgba(255, 180, 100, 0.15),
+        transparent 70%
+      ) !important;
+    }
+
+    /* Responsive */
+    @media (max-width: 480px) {
+      .teddy {
+        width: 140px;
+        height: 140px;
+      }
+      .teddy-emoji {
+        font-size: 80px;
+      }
+      .hug-duration {
+        font-size: 2.2rem;
+      }
+      .prompt {
+        font-size: 1.05rem;
+      }
+      .letter-line {
+        font-size: 1rem;
+      }
+      #scene-letter {
+        padding-top: 60px;
+      }
+    }
+  </style>
+</head>
+<body class="phase-arrival">
+
+  <!-- Phase 1 & 2: Arrival + Hug -->
+  <div id="scene-arrival" class="scene">
+    <div id="teddy" class="teddy">
+      <span class="teddy-emoji">🧸</span>
+    </div>
+    <p id="prompt" class="prompt">hey... I have something for you</p>
+  </div>
+
+  <!-- Hug result -->
+  <div id="scene-hug-result" class="scene">
+    <span id="hug-duration" class="hug-duration"></span>
+    <span id="hug-message" class="hug-message"></span>
+  </div>
+
+  <!-- Phase 3: Letter -->
+  <div id="scene-letter" class="scene">
+    <div class="teddy teddy-aside">
+      <span class="teddy-emoji">🧸</span>
+    </div>
+    <div id="letter" class="letter"></div>
+  </div>
+
+  <script>
+    // ── State ──
+    let currentPhase = 'arrival';
+    let holdStart = null;
+    let holdTimer = null;
+    let isHolding = false;
+    let hugReady = false;
+
+    // ── Elements ──
+    const teddy = document.getElementById('teddy');
+    const prompt = document.getElementById('prompt');
+    const hugDurationEl = document.getElementById('hug-duration');
+    const hugMessageEl = document.getElementById('hug-message');
+
+    // ── Phase transitions ──
+    function transitionTo(phase) {
+      document.body.classList.remove('phase-' + currentPhase);
+      document.body.classList.add('phase-' + phase);
+      currentPhase = phase;
+
+      if (phase === 'letter') {
+        setTimeout(typeLetter, 1500);
+      }
+    }
+
+    // ── Arrival sequence ──
+    window.addEventListener('DOMContentLoaded', function() {
+      setTimeout(function() {
+        teddy.classList.add('visible');
+      }, 1500);
+
+      setTimeout(function() {
+        prompt.classList.add('visible');
+        hugReady = true;
+      }, 4000);
+    });
+
+    // ── Hug interaction ──
+    function startHug(e) {
+      if (!hugReady || currentPhase !== 'arrival') return;
+      e.preventDefault();
+
+      holdStart = Date.now();
+      isHolding = true;
+      document.body.classList.add('hugging');
+
+      // Hide prompt
+      prompt.classList.remove('visible');
+      prompt.classList.remove('hint');
+
+      holdTimer = requestAnimationFrame(updateWarmth);
+    }
+
+    function updateWarmth() {
+      if (!isHolding) return;
+      var elapsed = Date.now() - holdStart;
+      var progress = Math.min(elapsed / 10000, 1);
+      document.documentElement.style.setProperty('--warmth', progress);
+      holdTimer = requestAnimationFrame(updateWarmth);
+    }
+
+    function endHug(e) {
+      if (!isHolding) return;
+      isHolding = false;
+      document.body.classList.remove('hugging');
+      cancelAnimationFrame(holdTimer);
+
+      var duration = Date.now() - holdStart;
+
+      // Too short — hint to hold longer
+      if (duration < 300) {
+        prompt.textContent = 'hold me a little longer...';
+        prompt.classList.add('hint');
+        prompt.classList.add('visible');
+        return;
+      }
+
+      showHugResult(duration);
+    }
+
+    teddy.addEventListener('mousedown', startHug);
+    teddy.addEventListener('touchstart', startHug, { passive: false });
+    document.addEventListener('mouseup', endHug);
+    document.addEventListener('touchend', endHug);
+    document.addEventListener('touchcancel', endHug);
+
+    // ── Hug result ──
+    function showHugResult(durationMs) {
+      var seconds = durationMs / 1000;
+      var timeText;
+
+      if (seconds < 2) {
+        timeText = seconds.toFixed(1) + ' seconds';
+      } else if (seconds < 60) {
+        timeText = Math.round(seconds) + ' seconds';
+      } else {
+        var mins = Math.floor(seconds / 60);
+        var secs = Math.round(seconds % 60);
+        timeText = mins + ' minute' + (mins > 1 ? 's' : '') + ' and ' + secs + ' seconds';
+      }
+
+      hugDurationEl.textContent = timeText;
+      hugMessageEl.textContent = "that's how long I'd hold you right now";
+
+      transitionTo('hug-result');
+
+      // Auto-advance to letter
+      setTimeout(function() {
+        transitionTo('letter');
+      }, 5000);
+    }
+
+    // ── Letter ──
+    // ✏️ REPLACE THESE WITH YOUR OWN WORDS
+    var lines = [
+      "I know today was hard.",
+      "I wish I could be right there next to you.",
+      "",
+      "But I wanted you to feel something,",
+      "even through a screen.",
+      "",
+      "That hug just now?",
+      "That's real. That's me.",
+      "Every single second of it.",
+      "",
+      "You don't have to be strong all the time.",
+      "You don't have to hold it together for anyone.",
+      "Not for me, not for the world.",
+      "",
+      "Just breathe.",
+      "I'm right here.",
+      "",
+      "Happy Teddy Day, love. 🧸"
+    ];
+
+    function delay(ms) {
+      return new Promise(function(resolve) {
+        setTimeout(resolve, ms);
+      });
+    }
+
+    async function typeLetter() {
+      var letterEl = document.getElementById('letter');
+
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        var lineEl = document.createElement('p');
+        lineEl.classList.add('letter-line');
+
+        if (line === '') {
+          lineEl.classList.add('empty');
+          letterEl.appendChild(lineEl);
+          await delay(400);
+          continue;
+        }
+
+        letterEl.appendChild(lineEl);
+
+        for (var j = 0; j < line.length; j++) {
+          lineEl.textContent += line[j];
+          await delay(50 + Math.random() * 30);
+        }
+
+        await delay(600);
+      }
+    }
+  </script>
+</body>
+</html>
